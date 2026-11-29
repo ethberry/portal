@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
-import { encodeAbiParameters, Hash, keccak256 } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
+import type { Hex } from "viem";
 import { z } from "zod";
 
 import { supabase } from "../../../db/supabase";
 import { getEnv } from "../../../lib/env";
+import { signLicense } from "./sign";
 
 const UNIQUE_VIOLATION = "23505";
 
@@ -52,17 +52,17 @@ export async function POST(req: NextRequest) {
     return Response.json({ message: "databaseError" }, { status: 500 });
   }
 
-  const account = privateKeyToAccount(getEnv("PRIVATE_KEY") as Hash);
+  // `is_test` comes from migration 20261129120000; until it is applied the row has no such field and the key is not a
+  // test key.
+  const test = "is_test" in licenseEntity && licenseEntity.is_test === true;
 
-  const payload = encodeAbiParameters(
-    [{ type: "bytes32" }, { type: "string" }, { type: "string" }],
-    [nonce as Hash, licenseKey, licenseEntity.status],
-  );
-
-  const signature = await account.signMessage({ message: { raw: keccak256(payload) } });
-
-  return Response.json({
-    signature,
+  const answer = await signLicense({
+    privateKey: getEnv("PRIVATE_KEY") as Hex,
     nonce,
+    licenseKey,
+    status: licenseEntity.status,
+    test,
   });
+
+  return Response.json(answer);
 }

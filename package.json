@@ -67,6 +67,7 @@
     "lint": "eslint . --fix",
     "prepare": "husky",
     "start": "next start",
+    "test": "node --test \"src/**/*.spec.ts\"",
     "supabase:gen": "supabase gen types --lang=typescript --project-id ofpjdduxgfdkugnvigvg > ./src/db/supabase.types.ts"
   },
   "version": "1.0.0"

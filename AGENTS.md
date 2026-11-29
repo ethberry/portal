@@ -59,7 +59,8 @@ vercel.json          Vercel Cron schedule
 - Tables: `license` (uuid, title, status `ACTIVE|REVOKED|EXPIRED`, expires_at), `nonce` (license_uuid → license, unique nonce), `subscription` (unique email), `contact_request`, `cron_heartbeat` (name, ran_at, runs).
 - Row level security is on for every table and there are no policies. Only server code with the service role key reads and writes (`src/db/supabase.ts`); the browser never talks to Supabase.
 - Connecting from a terminal: take `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from Vercel (`vercel env pull .env.local`) and use `@supabase/supabase-js`, for example in a throw-away script run with `node --env-file=.env.local`. The REST API refuses aggregate functions (`PGRST123`).
-- Schema changes: add a file to `supabase/migrations/`, then `npx supabase db push`. The CLI is already linked to the project and logged in on the owner's Mac (it uses a temporary login role, no database password needed); `npx supabase db push --dry-run` shows what would be applied. After a migration is applied, regenerate the types (next section).
+- Schema changes: add a file to `supabase/migrations/`. A push to `master` that touches it runs `.github/workflows/migrations.yml`, which applies it (`supabase db push --remote=<ref>`; CLI v3 targets the local database without `--remote`). After a migration is applied, regenerate the types (next section).
+- The CLI needs a login for `gen types`: run `npm run supabase:login` once (it opens a browser). The CLI v3 upgrade dropped the earlier login on the owner's Mac.
 - License rows are inserted straight into the database, never through a migration: they must not end up in GitHub.
 - The free plan pauses a project after a week of low activity (a paused project shows `INACTIVE` in `npx supabase projects list`, its `*.supabase.co` host stops resolving, and it is restored from the dashboard). The cron route below exists to prevent that.
 

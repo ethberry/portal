@@ -1,5 +1,4 @@
 import type { NextRequest } from "next/server";
-import type { Hex } from "viem";
 import { z } from "zod";
 
 import { supabase } from "../../../db/supabase";
@@ -8,7 +7,7 @@ import { signLicense } from "./sign";
 
 const UNIQUE_VIOLATION = "23505";
 
-// bytes32 as a hex string: the signed payload encodes it as bytes32.
+// The nonce is 32 bytes as 0x-prefixed hex; it is signed and echoed exactly as sent.
 const requestSchema = z.object({
   licenseKey: z.string().min(1),
   nonce: z.string().regex(/^0x[0-9a-fA-F]{64}$/),
@@ -52,8 +51,8 @@ export async function POST(req: NextRequest) {
     return Response.json({ message: "databaseError" }, { status: 500 });
   }
 
-  const answer = await signLicense({
-    privateKey: getEnv("PRIVATE_KEY") as Hex,
+  const answer = signLicense({
+    privateKey: getEnv("LICENSE_ED25519_PRIVATE_KEY"),
     nonce,
     licenseKey,
     status: licenseEntity.status,

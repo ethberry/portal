@@ -69,7 +69,8 @@
     "start": "next start",
     "test": "node --test \"src/**/*.spec.ts\"",
     "supabase:gen": "supabase gen types --lang=typescript --remote=ofpjdduxgfdkugnvigvg > ./src/db/supabase.types.ts",
-    "supabase:login": "supabase login"
+    "supabase:login": "supabase login",
+    "supabase:repair": "supabase migration repair --remote=ofpjdduxgfdkugnvigvg"
   },
   "version": "1.0.0"
 }

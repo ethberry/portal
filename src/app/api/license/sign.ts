@@ -1,45 +1,33 @@
-import { encodeAbiParameters, type Hex, keccak256 } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
+import { createPrivateKey, sign } from "node:crypto";
 
-// The wire format is described in ethberry/license-packages#359 (v2, without the test flag).
+// The wire format is described in ethberry/license-packages#359 (v2, Ed25519).
 
 export const TAG = "ethberry-license-v2";
 
-// How long an answer is valid, in seconds.
-export const TTL = 3600;
-
 export interface ILicenseAnswer {
-  signature: Hex;
+  signature: string;
   nonce: string;
   status: string;
-  validUntil: number;
 }
 
 export interface ISignLicenseParams {
-  privateKey: Hex;
+  // Base64 of the PKCS#8 DER Ed25519 private key (env LICENSE_ED25519_PRIVATE_KEY).
+  privateKey: string;
   nonce: string;
   licenseKey: string;
   status: string;
-  // Unix time in milliseconds; a parameter so tests can fix it.
-  now?: number;
 }
 
-export const hashLicense = (nonce: Hex, licenseKey: string, status: string, validUntil: number): Hex =>
-  keccak256(
-    encodeAbiParameters(
-      [{ type: "string" }, { type: "bytes32" }, { type: "string" }, { type: "string" }, { type: "uint64" }],
-      [TAG, nonce, licenseKey, status, BigInt(validUntil)],
-    ),
-  );
+// The signed message: the UTF-8 bytes of these four lines, joined by "\n", with no trailing newline.
+export const licenseMessage = (nonce: string, licenseKey: string, status: string): Buffer =>
+  Buffer.from([TAG, nonce, licenseKey, status].join("\n"), "utf8");
 
-export async function signLicense(params: ISignLicenseParams): Promise<ILicenseAnswer> {
-  const { privateKey, nonce, licenseKey, status, now = Date.now() } = params;
-  const account = privateKeyToAccount(privateKey);
-  const validUntil = Math.floor(now / 1000) + TTL;
+export function signLicense(params: ISignLicenseParams): ILicenseAnswer {
+  const { privateKey, nonce, licenseKey, status } = params;
+  const key = createPrivateKey({ key: Buffer.from(privateKey, "base64"), format: "der", type: "pkcs8" });
 
-  const signature = await account.signMessage({
-    message: { raw: hashLicense(nonce as Hex, licenseKey, status, validUntil) },
-  });
+  // Ed25519 takes no digest algorithm: null.
+  const signature = sign(null, licenseMessage(nonce, licenseKey, status), key).toString("base64");
 
-  return { signature, nonce, status, validUntil };
+  return { signature, nonce, status };
 }

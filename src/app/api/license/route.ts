@@ -52,16 +52,12 @@ export async function POST(req: NextRequest) {
     return Response.json({ message: "databaseError" }, { status: 500 });
   }
 
-  // `is_test` comes from migration 20261129120000; until it is applied the row has no such field and the key is not a
-  // test key.
-  const test = "is_test" in licenseEntity && licenseEntity.is_test === true;
-
   const answer = await signLicense({
     privateKey: getEnv("PRIVATE_KEY") as Hex,
     nonce,
     licenseKey,
     status: licenseEntity.status,
-    test,
+    test: licenseEntity.is_test,
   });
 
   return Response.json(answer);

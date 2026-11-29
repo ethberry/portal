@@ -66,6 +66,7 @@ export type Database = {
         Row: {
           created_at: string
           expires_at: string
+          is_test: boolean
           status: Database["public"]["Enums"]["license_status"]
           title: string
           updated_at: string
@@ -74,6 +75,7 @@ export type Database = {
         Insert: {
           created_at?: string
           expires_at: string
+          is_test?: boolean
           status?: Database["public"]["Enums"]["license_status"]
           title: string
           updated_at?: string
@@ -82,6 +84,7 @@ export type Database = {
         Update: {
           created_at?: string
           expires_at?: string
+          is_test?: boolean
           status?: Database["public"]["Enums"]["license_status"]
           title?: string
           updated_at?: string

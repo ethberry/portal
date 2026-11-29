@@ -68,6 +68,7 @@
     "prepare": "husky",
     "start": "next start",
     "test": "node --test \"src/**/*.spec.ts\"",
+    "license:keygen": "node scripts/license-keygen.mjs",
     "supabase:gen": "supabase gen types --lang=typescript --remote=ofpjdduxgfdkugnvigvg > ./src/db/supabase.types.ts",
     "supabase:login": "supabase login",
     "supabase:repair": "supabase migration repair --remote=ofpjdduxgfdkugnvigvg"

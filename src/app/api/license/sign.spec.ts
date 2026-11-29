@@ -13,7 +13,7 @@ const status = "ACTIVE";
 
 // What a client verifies, written out from ethberry/license-packages#359.
 const clientVerifies = (message: string, signature: string) =>
-  verify(null, Buffer.from(message, "utf8"), publicKey, Buffer.from(signature, "base64"));
+  verify(null, Buffer.from(message, "utf8"), publicKey, Buffer.from(signature.slice(2), "hex"));
 
 void describe("signLicense", () => {
   void it("answers with exactly the fields of the wire format", () => {
@@ -22,8 +22,8 @@ void describe("signLicense", () => {
     assert.deepEqual(Object.keys(answer).sort(), ["nonce", "signature", "status"]);
     assert.equal(answer.nonce, nonce);
     assert.equal(answer.status, status);
-    // Standard base64 of the 64-byte Ed25519 signature.
-    assert.match(answer.signature, /^[A-Za-z0-9+/]{86}==$/);
+    // 0x-prefixed lower-case hex of the 64-byte Ed25519 signature.
+    assert.match(answer.signature, /^0x[0-9a-f]{128}$/);
   });
 
   void it("signs the four lines so a client verifies them", () => {
@@ -31,21 +31,21 @@ void describe("signLicense", () => {
 
     assert.equal(
       licenseMessage(nonce, licenseKey, status).toString("utf8"),
-      `ethberry-license-v2\n${nonce}\n${licenseKey}\n${status}`,
+      `ethberry-license\n${nonce}\n${licenseKey}\n${status}`,
     );
-    assert.ok(clientVerifies(`ethberry-license-v2\n${nonce}\n${licenseKey}\n${status}`, answer.signature));
+    assert.ok(clientVerifies(`ethberry-license\n${nonce}\n${licenseKey}\n${status}`, answer.signature));
   });
 
   void it("binds every field into the signature", () => {
     const answer = signLicense({ privateKey: privateKeyBase64, nonce, licenseKey, status });
 
-    assert.equal(clientVerifies(`ethberry-license-v2\n${nonce}\n${licenseKey}\nREVOKED`, answer.signature), false);
-    assert.equal(clientVerifies(`ethberry-license-v2\n${nonce}\nother-key\n${status}`, answer.signature), false);
+    assert.equal(clientVerifies(`ethberry-license\n${nonce}\n${licenseKey}\nREVOKED`, answer.signature), false);
+    assert.equal(clientVerifies(`ethberry-license\n${nonce}\nother-key\n${status}`, answer.signature), false);
     assert.equal(
-      clientVerifies(`ethberry-license-v2\n0x${"cd".repeat(32)}\n${licenseKey}\n${status}`, answer.signature),
+      clientVerifies(`ethberry-license\n0x${"cd".repeat(32)}\n${licenseKey}\n${status}`, answer.signature),
       false,
     );
-    assert.equal(clientVerifies(`ethberry-license-v1\n${nonce}\n${licenseKey}\n${status}`, answer.signature), false);
-    assert.equal(clientVerifies(`ethberry-license-v2\n${nonce}\n${licenseKey}\n${status}\n`, answer.signature), false);
+    assert.equal(clientVerifies(`ethberry-license-v2\n${nonce}\n${licenseKey}\n${status}`, answer.signature), false);
+    assert.equal(clientVerifies(`ethberry-license\n${nonce}\n${licenseKey}\n${status}\n`, answer.signature), false);
   });
 });

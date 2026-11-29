@@ -1,8 +1,11 @@
 import { createPrivateKey, sign } from "node:crypto";
 
-// The wire format is described in ethberry/license-packages#359 (v2, Ed25519).
+// The wire format is described in ethberry/license-packages#359 (Ed25519).
 
-export const TAG = "ethberry-license-v2";
+export const TAG = "ethberry-license";
+
+// The one place that fixes the signature encoding: 0x-prefixed lower-case hex of the 64 raw bytes.
+export const encodeSignature = (signature: Buffer): string => `0x${signature.toString("hex")}`;
 
 export interface ILicenseAnswer {
   signature: string;
@@ -27,7 +30,7 @@ export function signLicense(params: ISignLicenseParams): ILicenseAnswer {
   const key = createPrivateKey({ key: Buffer.from(privateKey, "base64"), format: "der", type: "pkcs8" });
 
   // Ed25519 takes no digest algorithm: null.
-  const signature = sign(null, licenseMessage(nonce, licenseKey, status), key).toString("base64");
+  const signature = encodeSignature(sign(null, licenseMessage(nonce, licenseKey, status), key));
 
   return { signature, nonce, status };
 }

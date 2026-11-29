@@ -6,7 +6,8 @@
 // Only the public key is printed, as the JWK `x` (base64url of the 32 raw bytes); the license packages take it in this
 // form. Redeploy production afterwards: Vercel reads the variable when a deployment is built.
 //
-// Needs the Vercel CLI, logged in with access to the team `ethberrys-projects`.
+// Uses the project's Vercel CLI (devDependency `vercel`; npm scripts put node_modules/.bin first on PATH), logged in
+// with access to the team `ethberrys-projects`.
 
 import { generateKeyPairSync } from "node:crypto";
 import { spawnSync } from "node:child_process";

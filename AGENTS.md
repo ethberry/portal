@@ -38,8 +38,9 @@ src/app/
   components/        Providers.tsx, ReactQueryClientProvider.tsx, header/, footer/ (footer/subscribe: newsletter form
                      and its schema), common/
   api/
-    license/         POST {licenseKey, nonce}: looks the license up, stores the nonce (each nonce works once) and returns
-                     {signature, nonce, status}: an Ed25519 signature (0x-hex, LICENSE_ED25519_PRIVATE_KEY) over
+    license/         POST {licenseKey, nonce (64 lower-case hex, no 0x)}: looks the license up, stores the nonce (each
+                     nonce works once) and returns
+                     {signature, nonce, status}: an Ed25519 signature (plain lower-case hex, LICENSE_ED25519_PRIVATE_KEY) over
                      "ethberry-license\n{nonce}\n{licenseKey}\n{status}" (sign.ts, format in
                      ethberry/license-packages#359); CORS is open for this path
                      (see next.config.ts)

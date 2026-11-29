@@ -4,8 +4,8 @@ import { createPrivateKey, sign } from "node:crypto";
 
 export const TAG = "ethberry-license";
 
-// The one place that fixes the signature encoding: 0x-prefixed lower-case hex of the 64 raw bytes.
-export const encodeSignature = (signature: Buffer): string => `0x${signature.toString("hex")}`;
+// The one place that fixes the signature encoding: plain lower-case hex of the 64 raw bytes (128 chars, no 0x).
+export const encodeSignature = (signature: Buffer): string => signature.toString("hex");
 
 export interface ILicenseAnswer {
   signature: string;

@@ -50,7 +50,8 @@
     "postcss": "8.5.33",
     "prettier": "3.10.1",
     "supabase": "3.2.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vercel": "68.0.0"
   },
   "engines": {
     "node": ">=26"
@@ -68,8 +69,10 @@
     "prepare": "husky",
     "start": "next start",
     "test": "node --test \"src/**/*.spec.ts\"",
+    "license:keygen": "node scripts/license-keygen.mjs",
     "supabase:gen": "supabase gen types --lang=typescript --remote=ofpjdduxgfdkugnvigvg > ./src/db/supabase.types.ts",
-    "supabase:login": "supabase login"
+    "supabase:login": "supabase login",
+    "supabase:repair": "supabase migration repair --remote=ofpjdduxgfdkugnvigvg"
   },
   "version": "1.0.0"
 }

@@ -1,5 +1,4 @@
 import type { NextRequest } from "next/server";
-import type { Hex } from "viem";
 import { z } from "zod";
 
 import { supabase } from "../../../db/supabase";
@@ -8,10 +7,11 @@ import { signLicense } from "./sign";
 
 const UNIQUE_VIOLATION = "23505";
 
-// bytes32 as a hex string: the signed payload encodes it as bytes32.
+// The nonce is 32 bytes as plain lower-case hex (64 chars, no 0x); anything else is a 400. It is stored, signed and
+// echoed as sent.
 const requestSchema = z.object({
   licenseKey: z.string().min(1),
-  nonce: z.string().regex(/^0x[0-9a-fA-F]{64}$/),
+  nonce: z.string().regex(/^[0-9a-f]{64}$/),
 });
 
 export async function POST(req: NextRequest) {
@@ -35,11 +35,10 @@ export async function POST(req: NextRequest) {
   }
 
   // The unique constraint on nonce makes the insert the check, so two requests with one nonce cannot both pass.
-  // Case is folded because 0xAB and 0xab are one bytes32 value.
   const { error } = await supabase //
     .from("nonce")
     .insert({
-      nonce: nonce.toLowerCase(),
+      nonce,
       license_uuid: licenseEntity.uuid,
     });
 
@@ -52,12 +51,11 @@ export async function POST(req: NextRequest) {
     return Response.json({ message: "databaseError" }, { status: 500 });
   }
 
-  const answer = await signLicense({
-    privateKey: getEnv("PRIVATE_KEY") as Hex,
+  const answer = signLicense({
+    privateKey: getEnv("LICENSE_ED25519_PRIVATE_KEY"),
     nonce,
     licenseKey,
     status: licenseEntity.status,
-    test: licenseEntity.is_test,
   });
 
   return Response.json(answer);

@@ -57,7 +57,6 @@ export async function POST(req: NextRequest) {
     nonce,
     licenseKey,
     status: licenseEntity.status,
-    test: licenseEntity.is_test,
   });
 
   return Response.json(answer);

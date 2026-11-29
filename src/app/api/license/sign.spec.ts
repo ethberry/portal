@@ -15,54 +15,61 @@ const status = "ACTIVE";
 const now = 1_764_432_000_123;
 
 // The hash as the clients compute it, written out from ethberry/license-packages#359.
-const clientHash = (validUntil: number, test: boolean) =>
+const clientHash = (validUntil: number) =>
   keccak256(
     encodeAbiParameters(
-      [
-        { type: "string" },
-        { type: "bytes32" },
-        { type: "string" },
-        { type: "string" },
-        { type: "uint64" },
-        { type: "bool" },
-      ],
-      ["ethberry-license-v2", nonce, licenseKey, status, BigInt(validUntil), test],
+      [{ type: "string" }, { type: "bytes32" }, { type: "string" }, { type: "string" }, { type: "uint64" }],
+      ["ethberry-license-v2", nonce, licenseKey, status, BigInt(validUntil)],
     ),
   );
 
 void describe("signLicense", () => {
   void it("answers with exactly the fields of the wire format", async () => {
-    const answer = await signLicense({ privateKey, nonce, licenseKey, status, test: true, now });
+    const answer = await signLicense({ privateKey, nonce, licenseKey, status, now });
 
-    assert.deepEqual(Object.keys(answer).sort(), ["nonce", "signature", "status", "test", "validUntil"]);
+    assert.deepEqual(Object.keys(answer).sort(), ["nonce", "signature", "status", "validUntil"]);
     assert.equal(answer.nonce, nonce);
     assert.equal(answer.status, status);
-    assert.equal(answer.test, true);
     assert.equal(answer.validUntil, Math.floor(now / 1000) + TTL);
   });
 
   void it("signs so a client verifies it", async () => {
-    const answer = await signLicense({ privateKey, nonce, licenseKey, status, test: true, now });
+    const answer = await signLicense({ privateKey, nonce, licenseKey, status, now });
 
     assert.ok(
       await verifyMessage({
         address: signer,
-        message: { raw: clientHash(answer.validUntil, true) },
+        message: { raw: clientHash(answer.validUntil) },
         signature: answer.signature,
       }),
     );
   });
 
-  void it("binds test and validUntil into the signature, and the old hash no longer verifies", async () => {
-    const answer = await signLicense({ privateKey, nonce, licenseKey, status, test: false, now });
+  void it("binds status and validUntil into the signature, and older formats no longer verify", async () => {
+    const answer = await signLicense({ privateKey, nonce, licenseKey, status, now });
     const verify = (raw: Hex) => verifyMessage({ address: signer, message: { raw }, signature: answer.signature });
 
-    assert.equal(answer.test, false);
-    assert.ok(await verify(hashLicense(nonce, licenseKey, status, answer.validUntil, false)));
-    assert.equal(await verify(hashLicense(nonce, licenseKey, status, answer.validUntil, true)), false);
-    assert.equal(await verify(hashLicense(nonce, licenseKey, status, answer.validUntil + 1, false)), false);
+    assert.ok(await verify(hashLicense(nonce, licenseKey, status, answer.validUntil)));
+    assert.equal(await verify(hashLicense(nonce, licenseKey, "REVOKED", answer.validUntil)), false);
+    assert.equal(await verify(hashLicense(nonce, licenseKey, status, answer.validUntil + 1)), false);
 
-    // The old (v1) hash no longer verifies, so an old client rejects the answer instead of trusting it.
+    // The format with the test flag no longer verifies.
+    const withTest = keccak256(
+      encodeAbiParameters(
+        [
+          { type: "string" },
+          { type: "bytes32" },
+          { type: "string" },
+          { type: "string" },
+          { type: "uint64" },
+          { type: "bool" },
+        ],
+        ["ethberry-license-v2", nonce, licenseKey, status, BigInt(answer.validUntil), false],
+      ),
+    );
+    assert.equal(await verify(withTest), false);
+
+    // The v1 hash no longer verifies either.
     const v1Hash = keccak256(
       encodeAbiParameters([{ type: "bytes32" }, { type: "string" }, { type: "string" }], [nonce, licenseKey, status]),
     );

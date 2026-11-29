@@ -53,7 +53,7 @@ void describe("signLicense", () => {
       false,
     );
     assert.equal(clientVerifies(`ethberry-license\n0x${nonce}\n${licenseKey}\n${status}`, answer.signature), false);
-    assert.equal(clientVerifies(`ethberry-license-v2\n${nonce}\n${licenseKey}\n${status}`, answer.signature), false);
+    assert.equal(clientVerifies(`other-tag\n${nonce}\n${licenseKey}\n${status}`, answer.signature), false);
     assert.equal(clientVerifies(`ethberry-license\n${nonce}\n${licenseKey}\n${status}\n`, answer.signature), false);
   });
 

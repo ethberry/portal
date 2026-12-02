@@ -6,6 +6,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import { CssBaseline } from "@mui/material";
 import { SnackbarProvider } from "notistack";
 
+import { LicenseProvider } from "@ethberry/provider-license";
 import { LocalizationProvider, localizationSlice } from "@ethberry/provider-localization";
 import { createStore, ReduxProvider } from "@ethberry/redux";
 
@@ -22,7 +23,11 @@ export default function Providers({ children }: PropsWithChildren) {
             <CssBaseline />
             <LocalizationProvider i18n={i18n} defaultLanguage={EnabledLanguages.EN}>
               <SnackbarProvider maxSnack={3} autoHideDuration={6000}>
-                {children}
+                {/* Portal checks its own license against its own /api/license; if that cannot answer, a first-time
+                    visitor sees "Down for maintenance" (accepted by the owner, #184). A missing key shows the same. */}
+                <LicenseProvider licenseKey={process.env.NEXT_PUBLIC_ETHBERRY_LICENSE ?? ""}>
+                  {children}
+                </LicenseProvider>
               </SnackbarProvider>
             </LocalizationProvider>
           </ThemeProvider>

@@ -1,26 +1,25 @@
 "use client";
 
-import { FC } from "react";
-import { FormControl, FormHelperText, InputLabel, MenuItem, Select, TextField, Typography } from "@mui/material";
-import { Controller, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { FC, useState } from "react";
+import { Typography } from "@mui/material";
 import { FormattedMessage, useIntl } from "react-intl";
-import { useSnackbar } from "notistack";
+
+import { SelectInput, TextArea, TextInput } from "@ethberry/mui-inputs-core";
 
 import { Root } from "../components/common/styled";
-import { contactSchema, ContactFormValues } from "./schema";
+import { Honeypot } from "./honeypot";
+import { Budget, contactSchema, ContactFormValues } from "./schema";
 import {
   StyledAction,
   StyledActions,
   StyledFields,
   StyledForm,
-  StyledHoneypot,
   StyledLayout,
   StyledSidebar,
   StyledSubmit,
 } from "./styled";
 
-const defaultValues: ContactFormValues = {
+const initialValues: ContactFormValues = {
   name: "",
   email: "",
   company: "",
@@ -29,40 +28,17 @@ const defaultValues: ContactFormValues = {
   website: "",
 };
 
+// The empty option first: the budget is optional.
+const budgetOptions: Record<string, string> = { EMPTY: "", ...Budget };
+
+// The page's look: outlined fields with labels only (the core inputs default to the standard variant and to the
+// shared form.placeholders.<name> hints).
+const textProps = { variant: "outlined", placeholder: "" } as const;
+
 export const ContactContent: FC = () => {
   const { formatMessage } = useIntl();
-  const { enqueueSnackbar } = useSnackbar();
-  const {
-    control,
-    formState: { errors, isSubmitting },
-    handleSubmit,
-    register,
-    reset,
-  } = useForm<ContactFormValues>({
-    resolver: zodResolver(contactSchema),
-    defaultValues,
-  });
-
-  const onSubmit: SubmitHandler<ContactFormValues> = async values => {
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(values),
-      });
-
-      if (!response.ok) {
-        throw new Error("Contact request failed");
-      }
-
-      reset(defaultValues);
-      enqueueSnackbar(formatMessage({ id: "pages.contact.success" }), { variant: "success" });
-    } catch {
-      enqueueSnackbar(formatMessage({ id: "pages.contact.error" }), { variant: "error" });
-    }
-  };
+  // A sent request empties the form: a new key mounts a fresh one (FormWrapper resets to the submitted values).
+  const [formKey, setFormKey] = useState(0);
 
   return (
     <Root>
@@ -82,94 +58,62 @@ export const ContactContent: FC = () => {
       </Typography>
 
       <StyledLayout>
-        <StyledForm component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
+        <StyledForm
+          key={formKey}
+          url="/api/contact"
+          method="POST"
+          initialValues={initialValues}
+          validationSchema={contactSchema}
+          successMessage="snackbar.contactSuccess"
+          onSuccess={() => setFormKey(key => key + 1)}
+          renderButtons={({ isPending }) => (
+            <StyledSubmit disabled={isPending} size="large" type="submit" variant="contained">
+              <FormattedMessage id={isPending ? "pages.contact.submitting" : "pages.contact.submit"} />
+            </StyledSubmit>
+          )}
+        >
           <StyledFields>
-            <TextField
-              {...register("name")}
-              autoComplete="name"
-              error={!!errors.name}
-              helperText={errors.name?.message}
+            <TextInput
+              {...textProps}
+              name="name"
               label={formatMessage({ id: "pages.contact.fields.name" })}
+              autoComplete="name"
               required
               slotProps={{ htmlInput: { maxLength: 100 } }}
             />
-            <TextField
-              {...register("email")}
-              autoComplete="email"
-              error={!!errors.email}
-              helperText={errors.email?.message}
+            <TextInput
+              {...textProps}
+              name="email"
               label={formatMessage({ id: "pages.contact.fields.email" })}
-              required
+              autoComplete="email"
               type="email"
-              slotProps={{ htmlInput: { maxLength: 254 } }}
+              required
             />
-            <TextField
-              {...register("company")}
-              autoComplete="organization"
-              error={!!errors.company}
-              helperText={errors.company?.message}
+            <TextInput
+              {...textProps}
+              name="company"
               label={formatMessage({ id: "pages.contact.fields.company" })}
+              autoComplete="organization"
               slotProps={{ htmlInput: { maxLength: 120 } }}
             />
-            <Controller
+            <SelectInput
               name="budget"
-              control={control}
-              render={({ field }) => (
-                <FormControl error={!!errors.budget}>
-                  <InputLabel id="contact-budget-label">
-                    <FormattedMessage id="pages.contact.fields.budget" />
-                  </InputLabel>
-                  <Select
-                    {...field}
-                    labelId="contact-budget-label"
-                    label={formatMessage({ id: "pages.contact.fields.budget" })}
-                  >
-                    <MenuItem value="">
-                      <FormattedMessage id="pages.contact.budgets.empty" />
-                    </MenuItem>
-                    <MenuItem value="under-10k">
-                      <FormattedMessage id="pages.contact.budgets.under10k" />
-                    </MenuItem>
-                    <MenuItem value="10k-25k">
-                      <FormattedMessage id="pages.contact.budgets.from10kTo25k" />
-                    </MenuItem>
-                    <MenuItem value="25k-50k">
-                      <FormattedMessage id="pages.contact.budgets.from25kTo50k" />
-                    </MenuItem>
-                    <MenuItem value="50k-plus">
-                      <FormattedMessage id="pages.contact.budgets.from50k" />
-                    </MenuItem>
-                    <MenuItem value="not-sure">
-                      <FormattedMessage id="pages.contact.budgets.notSure" />
-                    </MenuItem>
-                  </Select>
-                  {errors.budget && <FormHelperText>{errors.budget.message}</FormHelperText>}
-                </FormControl>
-              )}
+              label={formatMessage({ id: "pages.contact.fields.budget" })}
+              options={budgetOptions}
+              variant="outlined"
             />
           </StyledFields>
 
-          <TextField
-            {...register("message")}
-            error={!!errors.message}
-            helperText={errors.message?.message}
+          <TextArea
+            {...textProps}
+            name="message"
             label={formatMessage({ id: "pages.contact.fields.message" })}
-            multiline
             minRows={6}
             required
             slotProps={{ htmlInput: { maxLength: 4000 } }}
           />
 
-          <StyledHoneypot aria-hidden="true">
-            <label>
-              Leave this field empty
-              <input {...register("website")} autoComplete="off" tabIndex={-1} />
-            </label>
-          </StyledHoneypot>
-
-          <StyledSubmit disabled={isSubmitting} size="large" type="submit" variant="contained">
-            <FormattedMessage id={isSubmitting ? "pages.contact.submitting" : "pages.contact.submit"} />
-          </StyledSubmit>
+          <Honeypot />
         </StyledForm>
 
         <StyledSidebar elevation={0} variant="outlined">

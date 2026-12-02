@@ -11,7 +11,11 @@ Errors and a share of traces of the deployed site go to Sentry through `@sentry/
 
 ## Tunnel
 
-The browser sends events to the site itself (`tunnel: true`, a path derived from the DSN), so ad-blockers do not drop them. In Vercel builds `withSentryConfig` writes the route `app/sentry-tunnel/route` and a rewrite that sends every request with `content-type: application/x-sentry-envelope` to it; the route forwards the envelope to Sentry. `serveTunnelIntegration` in the server `init` lets the route accept the DSN.
+The browser sends events to the site itself (`tunnel: true`, a path derived from the DSN), so ad-blockers do not drop them. In Vercel builds `withSentryConfig` writes the route `app/sentry-tunnel/route` and a rewrite that sends every request with `content-type: application/x-sentry-envelope` to it; the route forwards the envelope to Sentry and answers with Sentry's status.
+
+`serveTunnelIntegration` in the server `init` is set with `intercept: false`, so only that route answers the tunnel; the integration keeps tunnel requests out of traces. Do not turn `intercept` on (its default) while the site runs on Vercel. It patches `emit` of the Node server on the first request and answers later tunnel requests itself, before Next.js sees them. Every tunnel request to a warm instance then ends with "Task timed out after 10 seconds": the browser gets its answer, but Vercel waits for the Next.js handler that never runs. `@sentry/nextjs` itself does not intercept on Vercel for this reason.
+
+To check it in production, look at the function invocations of the route `/sentry-tunnel` (`vercel logs function-invocations -e production`, last 30 minutes on the Hobby plan): `errorCode` must be empty for warm (`hot`) starts too.
 
 ## Build
 

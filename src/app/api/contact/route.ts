@@ -1,11 +1,12 @@
 import { contactSchema } from "../../contact/schema";
+import { badRequest } from "../validation";
 
 export async function POST(request: Request) {
   const body: unknown = await request.json().catch(() => null);
   const result = contactSchema.safeParse(body);
 
   if (!result.success) {
-    return Response.json({ success: false }, { status: 400 });
+    return badRequest(result.error);
   }
 
   const { name, email, company, budget, message } = result.data;
@@ -20,7 +21,8 @@ export async function POST(request: Request) {
 
   if (error) {
     console.error("Failed to save contact request", { code: error.code });
-    return Response.json({ success: false }, { status: 500 });
+    // `message` is the snackbar id the form shows (snackbar.contactError).
+    return Response.json({ statusCode: 500, message: "contactError" }, { status: 500 });
   }
 
   return Response.json({ success: true }, { status: 201 });

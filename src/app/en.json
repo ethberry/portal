@@ -66,6 +66,14 @@
     "edit": "Edit"
   },
   "enums": {
+    "budget": {
+      "": "Prefer not to say",
+      "10k-25k": "$10k–$25k",
+      "25k-50k": "$25k–$50k",
+      "50k-plus": "$50k+",
+      "not-sure": "Not sure yet",
+      "under-10k": "Under $10k"
+    },
     "gender": {
       "FEMALE": "Female",
       "MALE": "Male"
@@ -251,20 +259,11 @@
     "contact": {
       "bookCall": "Book a Call",
       "writeLetter": "Write a letter",
-      "budgets": {
-        "empty": "Prefer not to say",
-        "from10kTo25k": "$10k–$25k",
-        "from25kTo50k": "$25k–$50k",
-        "from50k": "$50k+",
-        "notSure": "Not sure yet",
-        "under10k": "Under $10k"
-      },
       "description": "Tell us what you are building, where you are now, and what outcome you need. We will review the context and get back to you directly.",
       "direct": {
         "description": "Prefer to write or want to choose a time immediately? Use either option below.",
         "title": "Talk directly"
       },
-      "error": "We could not save your request. Please try again or use Write a letter.",
       "fields": {
         "budget": "Budget range (optional)",
         "company": "Company (optional)",
@@ -274,7 +273,6 @@
       },
       "submit": "Send request",
       "submitting": "Sending…",
-      "success": "Your request has been saved. We will get back to you directly.",
       "title": "Let’s build something useful"
     },
     "events": {
@@ -414,6 +412,8 @@
     }
   },
   "snackbar": {
+    "contactError": "We could not save your request. Please try again or use Write a letter.",
+    "contactSuccess": "Your request has been saved. We will get back to you directly.",
     "created": "Successfully saved",
     "deleted": "Successfully deleted",
     "denied": "Denied by user",

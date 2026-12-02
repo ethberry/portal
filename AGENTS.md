@@ -44,7 +44,8 @@ src/app/
                      "ethberry-license\n{nonce}\n{licenseKey}\n{status}" (sign.ts, format in
                      ethberry/license-packages#359); CORS is open for this path
                      (see next.config.ts)
-    contact/         POST: saves a contact request
+    contact/         POST: saves a contact request; a 400 lists the field errors the way the form packages read them
+                     (validation.ts, docs/forms.md)
     subscribe/       POST: saves a newsletter email (a duplicate email still answers success)
     address/         GET: fixed list of demo accounts
     cron/db-ping/    GET: called by Vercel Cron (schedule in vercel.json), protected by CRON_SECRET;

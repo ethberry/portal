@@ -1,14 +1,35 @@
 import { z } from "zod";
 
-export const budgetValues = ["under-10k", "10k-25k", "25k-50k", "50k-plus", "not-sure"] as const;
+import { emailValidationSchema } from "@ethberry/zod-rules";
 
+// The values of the contact_request.budget check constraint.
+export enum Budget {
+  UNDER_10K = "under-10k",
+  FROM_10K_TO_25K = "10k-25k",
+  FROM_25K_TO_50K = "25k-50k",
+  FROM_50K = "50k-plus",
+  NOT_SURE = "not-sure",
+}
+
+// The messages are i18n ids: the form shows them on the fields, and /api/contact sends them back in a 400.
 export const contactSchema = z.object({
-  name: z.string().trim().min(2, "Enter your name").max(100, "Name is too long"),
-  email: z.string().trim().email("Enter a valid email").max(254, "Email is too long"),
-  company: z.string().trim().max(120, "Company name is too long"),
-  budget: z.enum(budgetValues).or(z.literal("")),
-  message: z.string().trim().min(20, "Tell us a little more about your project").max(4000, "Message is too long"),
-  website: z.string().max(0),
+  name: z
+    .string()
+    .trim()
+    .min(1, "form.validations.valueMissing")
+    .min(2, "form.validations.tooShort")
+    .max(100, "form.validations.tooLong"),
+  email: emailValidationSchema,
+  company: z.string().trim().max(120, "form.validations.tooLong"),
+  budget: z.union([z.enum(Budget), z.literal("")], "form.validations.badInput"),
+  message: z
+    .string()
+    .trim()
+    .min(1, "form.validations.valueMissing")
+    .min(20, "form.validations.tooShort")
+    .max(4000, "form.validations.tooLong"),
+  // The honeypot: a person never sees it, a bot fills it in.
+  website: z.string().max(0, "form.validations.whitelistValidation"),
 });
 
 export type ContactFormValues = z.infer<typeof contactSchema>;

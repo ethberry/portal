@@ -1,6 +1,10 @@
 import { Box, Button, Paper } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import { FormWrapper } from "@ethberry/mui-form";
+
+import type { ContactFormValues } from "./schema";
+
 export const StyledLayout = styled(Box)(({ theme }) => ({
   display: "grid",
   gridTemplateColumns: "minmax(0, 1.45fr) minmax(260px, 0.55fr)",
@@ -12,10 +16,14 @@ export const StyledLayout = styled(Box)(({ theme }) => ({
   },
 }));
 
-export const StyledForm = styled(Box)(({ theme }) => ({
+export const StyledForm = styled(FormWrapper<ContactFormValues>)(({ theme }) => ({
   display: "grid",
   gap: theme.spacing(2),
-})) as typeof Box;
+  // The core inputs bring their own vertical margin; the grid gap spaces them here.
+  "& .MuiFormControl-root": {
+    margin: 0,
+  },
+}));
 
 export const StyledFields = styled(Box)(({ theme }) => ({
   display: "grid",
@@ -47,12 +55,3 @@ export const StyledActions = styled(Box)(({ theme }) => ({
 export const StyledAction = styled(Button)({
   width: "100%",
 }) as typeof Button;
-
-export const StyledHoneypot = styled("div")({
-  position: "absolute",
-  width: 1,
-  height: 1,
-  overflow: "hidden",
-  clipPath: "inset(50%)",
-  whiteSpace: "nowrap",
-});

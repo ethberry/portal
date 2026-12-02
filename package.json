@@ -8,6 +8,7 @@
     "@emotion/cache": "11.14.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
+    "@ethberry/provider-license": "5.5.0",
     "@ethberry/provider-localization": "12.2.0",
     "@ethberry/redux": "4.1.0",
     "@hookform/resolvers": "7.0.8",

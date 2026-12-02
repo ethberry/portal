@@ -1,7 +1,9 @@
 import { z } from "zod";
 
+import { emailValidationSchema } from "@ethberry/zod-rules";
+
 export const subscribeSchema = z.object({
-  email: z.string().trim().email("Enter a valid email").max(254, "Email is too long"),
+  email: emailValidationSchema,
 });
 
 export type SubscribeFormValues = z.infer<typeof subscribeSchema>;

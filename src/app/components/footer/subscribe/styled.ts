@@ -1,6 +1,10 @@
 import { Box, Typography, Button } from "@mui/material";
 import { styled } from "@mui/material/styles";
 
+import { FormWrapper } from "@ethberry/mui-form";
+
+import type { SubscribeFormValues } from "./schema";
+
 export const Root = styled(Box)(({ theme }) => ({
   display: "flex",
   flexWrap: "wrap",
@@ -26,7 +30,7 @@ export const StyledHeader = styled(Typography)(({ theme }) => ({
   },
 })) as typeof Typography;
 
-export const StyledForm = styled(Box)(({ theme }) => ({
+export const StyledForm = styled(FormWrapper<SubscribeFormValues>)(({ theme }) => ({
   display: "flex",
   alignItems: "flex-start",
   justifyContent: "flex-start",
@@ -36,11 +40,15 @@ export const StyledForm = styled(Box)(({ theme }) => ({
     justifyContent: "center",
     flexDirection: "column",
   },
-})) as typeof Box;
+}));
 
 export const StyledEmailWrapper = styled(Box)(({ theme }) => ({
   flex: 1,
   width: "100%",
+  // The core input brings its own vertical margin; the field lines up with the button here.
+  "& .MuiFormControl-root": {
+    margin: 0,
+  },
   "& .MuiOutlinedInput-root": {
     borderRadius: theme.spacing(2),
   },

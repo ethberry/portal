@@ -40,3 +40,14 @@ The schema of a form is shared with its route, which parses the body with it.
   `snackbar.contactSuccess` and is emptied (it is mounted again with a new `key`, since `FormWrapper` resets to the
   submitted values). A database error answers 500 `contactError` → `snackbar.contactError`.
 - The submit button reads `pages.contact.submit` / `pages.contact.submitting` and is disabled while the request runs.
+
+## Newsletter form (footer)
+
+- `src/app/components/footer/subscribe/index.tsx`, schema `subscribe/schema.ts`, route `POST /api/subscribe`, table
+  `subscription` (unique `email`).
+- One field, `email` (`emailValidationSchema`), shown without a label or hint; its errors name it with
+  `form.labels.email`. The submit button (`form.buttons.submit`) sits next to the field and is disabled until the field
+  is changed and while the request runs.
+- On success the form shows `snackbar.subscriptionSuccess` and is emptied (mounted again with a new `key`). An email
+  that is already subscribed is answered the same way: the unique violation is not an error. A database error answers
+  500 `subscriptionError` → `snackbar.subscriptionError`.

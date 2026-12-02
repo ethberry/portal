@@ -1,51 +1,19 @@
-import { FC } from "react";
-import { TextField } from "@mui/material";
-import { FormattedMessage, useIntl } from "react-intl";
-import { SubmitHandler, useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useSnackbar } from "notistack";
+import { FC, useState } from "react";
+import { FormattedMessage } from "react-intl";
+
+import { TextInput } from "@ethberry/mui-inputs-core";
 
 import { StyledBold } from "../../common/styled";
 import { subscribeSchema, SubscribeFormValues } from "./schema";
 import { Root, StyledButton, StyledEmailWrapper, StyledForm, StyledHeader, StyledSubmitWrapper } from "./styled";
 
-const defaultValues: SubscribeFormValues = {
+const initialValues: SubscribeFormValues = {
   email: "",
 };
 
 export const Subscribe: FC = () => {
-  const { formatMessage } = useIntl();
-  const { enqueueSnackbar } = useSnackbar();
-  const {
-    handleSubmit,
-    formState: { errors, isDirty, isSubmitting },
-    control,
-    reset,
-  } = useForm<SubscribeFormValues>({
-    resolver: zodResolver(subscribeSchema),
-    defaultValues,
-  });
-
-  const onSubmit: SubmitHandler<SubscribeFormValues> = async data => {
-    try {
-      const response = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        throw new Error("Subscription request failed");
-      }
-
-      reset(defaultValues);
-      enqueueSnackbar(formatMessage({ id: "snackbar.subscriptionSuccess" }), { variant: "success" });
-    } catch {
-      enqueueSnackbar(formatMessage({ id: "snackbar.subscriptionError" }), { variant: "error" });
-    }
-  };
+  // A subscription empties the field: a new key mounts a fresh form (FormWrapper resets to the submitted values).
+  const [formKey, setFormKey] = useState(0);
 
   return (
     <Root>
@@ -55,39 +23,41 @@ export const Subscribe: FC = () => {
           values={{ b: chunks => <StyledBold key={"a"}>{chunks}</StyledBold> }}
         />
       </StyledHeader>
-      <StyledForm component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
+      <StyledForm
+        key={formKey}
+        url="/api/subscribe"
+        method="POST"
+        initialValues={initialValues}
+        validationSchema={subscribeSchema}
+        successMessage="snackbar.subscriptionSuccess"
+        onSuccess={() => setFormKey(key => key + 1)}
+        renderButtons={({ isPending, isDirty }) => (
+          <StyledSubmitWrapper sx={{ xs: 12, sm: 6 }}>
+            <StyledButton
+              variant="contained"
+              size="large"
+              type="submit"
+              color="primary"
+              disabled={isPending || !isDirty}
+              sx={{ width: "100%" }}
+            >
+              <FormattedMessage id="form.buttons.submit" />
+            </StyledButton>
+          </StyledSubmitWrapper>
+        )}
+      >
         <StyledEmailWrapper sx={{ xs: 12, sm: 6 }}>
-          <Controller
+          {/* No visible label or hint; the label (form.labels.email) still names the field in its error. */}
+          <TextInput
             name="email"
-            control={control}
-            render={({ field: { onChange, value } }) => (
-              <TextField
-                value={value}
-                onChange={onChange}
-                autoComplete="email"
-                error={!!errors.email}
-                helperText={errors.email?.message}
-                label=""
-                required
-                type="email"
-                sx={{ width: "100%" }}
-                slotProps={{ htmlInput: { maxLength: 254 } }}
-              />
-            )}
+            showLabel={false}
+            placeholder=""
+            variant="outlined"
+            autoComplete="email"
+            type="email"
+            required
           />
         </StyledEmailWrapper>
-        <StyledSubmitWrapper sx={{ xs: 12, sm: 6 }}>
-          <StyledButton
-            variant="contained"
-            size="large"
-            type="submit"
-            color="primary"
-            disabled={isSubmitting || !isDirty}
-            sx={{ width: "100%" }}
-          >
-            <FormattedMessage id="form.buttons.submit" />
-          </StyledButton>
-        </StyledSubmitWrapper>
       </StyledForm>
     </Root>
   );

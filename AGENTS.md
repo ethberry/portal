@@ -46,7 +46,7 @@ src/app/
                      (see next.config.ts)
     contact/         POST: saves a contact request; a 400 lists the field errors the way the form packages read them
                      (validation.ts, docs/forms.md)
-    subscribe/       POST: saves a newsletter email (a duplicate email still answers success)
+    subscribe/       POST: saves a newsletter email (a duplicate email still answers success); a 400 as in contact/
     address/         GET: fixed list of demo accounts
     cron/db-ping/    GET: called by Vercel Cron (schedule in vercel.json), protected by CRON_SECRET;
                      reads every table and writes cron_heartbeat so Supabase does not pause the project

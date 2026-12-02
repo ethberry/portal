@@ -17,7 +17,6 @@
     "@ethberry/react-hooks": "8.3.0",
     "@ethberry/redux": "4.1.0",
     "@ethberry/zod-rules": "4.1.0",
-    "@hookform/resolvers": "7.0.8",
     "@mui/icons-material": "9.5.0",
     "@mui/material": "9.5.0",
     "@mui/material-nextjs": "9.5.0",

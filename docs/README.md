@@ -1,6 +1,6 @@
 # Docs
 
-- [Forms](forms.md): the contact form, the shared form packages and the 400 contract of the API routes
+- [Forms](forms.md): the contact and newsletter forms, the shared form packages and the 400 contract of the API routes
 
 ## ADR
 

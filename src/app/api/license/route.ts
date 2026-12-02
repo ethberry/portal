@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { supabase } from "../../../db/supabase";
 import { getEnv } from "../../../lib/env";
+import { isLookupFailure } from "./lookup";
 import { signLicense } from "./sign";
 
 const UNIQUE_VIOLATION = "23505";
@@ -10,7 +11,8 @@ const UNIQUE_VIOLATION = "23505";
 // The nonce is 32 bytes as plain lower-case hex (64 chars, no 0x); anything else is a 400. It is stored, signed and
 // echoed as sent.
 const requestSchema = z.object({
-  licenseKey: z.string().min(1),
+  // A malformed key is a 400 here, so the lookup below fails only on a real database error.
+  licenseKey: z.uuid(),
   nonce: z.string().regex(/^[0-9a-f]{64}$/),
 });
 
@@ -24,11 +26,16 @@ export async function POST(req: NextRequest) {
 
   const { licenseKey, nonce } = result.data;
 
-  const { data: licenseEntity } = await supabase //
+  const { data: licenseEntity, error: lookupError } = await supabase //
     .from("license")
     .select()
     .eq("uuid", licenseKey)
     .single();
+
+  if (isLookupFailure(lookupError)) {
+    console.error("Failed to read license", { code: lookupError?.code });
+    return Response.json({ message: "databaseError" }, { status: 500 });
+  }
 
   if (!licenseEntity) {
     return Response.json({ message: "licenseNotFound" }, { status: 404 });

@@ -1,5 +1,5 @@
 // The import plugin does not read the package "exports" map; TypeScript and Next resolve this path.
-// eslint-disable-next-line import/no-unresolved
+
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
@@ -12,12 +12,16 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  webpack(config) {
+  webpack(config, { webpack }) {
     config.module.rules.push({
       test: /\.svg$/i,
       issuer: /\.[jt]sx?$/,
       use: ["@svgr/webpack"],
     });
+    // @coinbase/cdp-sdk (wallet connectors → @base-org/account) imports its optional peers @x402/* that we do not
+    // install. Turbopack leaves a missing optional import to fail at run time; webpack fails the compile instead.
+    // Ignoring them gives webpack (`npm run dev`) the same behaviour.
+    config.plugins.push(new webpack.IgnorePlugin({ resourceRegExp: /^@x402\// }));
     return config;
   },
   async headers() {

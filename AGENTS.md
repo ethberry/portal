@@ -19,7 +19,7 @@ The public site of EthBerry (ethberry.io) plus a small license API. It is one Ne
 # Run, build, check
 
 - Node 26 (`.nvmrc`, `engines`, and the Vercel project setting 26.x). `package-lock.json` is committed: install with `npm ci`; change dependencies with `npm install <pkg>@<version>` and commit the updated lockfile (`.npmrc`: `save-exact`, `legacy-peer-deps`).
-- `npm run dev` is `next dev --webpack`; the first compile of `/` takes about 15 s. It also re-adds the Next.js block at the top of this file.
+- `npm run dev` is `next dev --webpack`; the first compile of `/` takes about 15–40 s. It also re-adds the Next.js block at the top of this file. `next build` bundles with Turbopack, so `next.config.ts` keeps both configs: the SVG loader for each, and for webpack an `IgnorePlugin` for the uninstalled optional peers `@x402/*` of `@coinbase/cdp-sdk` (pulled in by the wallet connectors). Turbopack in dev (`next dev` without `--webpack`) hung on the first compile of `/` for more than 6 minutes when tried on 2026-12-02.
 - `npm run build`, `npm run start`. `npm run lint` is `eslint . --fix` on the whole repo: for one file use `npx eslint <file>`.
 - Type check: `npx tsc --noEmit`. `tsconfig.tsbuildinfo` is tracked in git and changes on every `tsc` run: restore it with `git checkout -- tsconfig.tsbuildinfo` unless the change is intended.
 - There are no tests and no CI workflow in the repository; Vercel builds on every push. Husky runs `lint-staged` on commit (Prettier and ESLint on `ts`/`tsx`, Prettier on `json`; nothing on `md`). Prettier: width 120, double quotes, trailing commas.

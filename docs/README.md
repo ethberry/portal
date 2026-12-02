@@ -1,6 +1,7 @@
 # Docs
 
 - [Forms](forms.md): the contact and newsletter forms, the shared form packages and the 400 contract of the API routes
+- [Sentry](sentry.md): error reporting, why it starts only in Vercel deployments, the tunnel
 
 ## ADR
 

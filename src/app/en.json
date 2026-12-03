@@ -67,7 +67,6 @@
   },
   "enums": {
     "budget": {
-      "": "Prefer not to say",
       "10k-25k": "$10k–$25k",
       "25k-50k": "$25k–$50k",
       "50k-plus": "$50k+",
@@ -258,6 +257,7 @@
     },
     "contact": {
       "bookCall": "Book a Call",
+      "budgetEmpty": "Prefer not to say",
       "writeLetter": "Write a letter",
       "description": "Tell us what you are building, where you are now, and what outcome you need. We will review the context and get back to you directly.",
       "direct": {

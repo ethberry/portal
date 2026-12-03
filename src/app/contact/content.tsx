@@ -28,9 +28,6 @@ const initialValues: ContactFormValues = {
   website: "",
 };
 
-// The empty option first: the budget is optional.
-const budgetOptions: Record<string, string> = { EMPTY: "", ...Budget };
-
 // The page's look: outlined fields with labels only (the core inputs default to the standard variant and to the
 // shared form.placeholders.<name> hints).
 const textProps = { variant: "outlined", placeholder: "" } as const;
@@ -99,7 +96,9 @@ export const ContactContent: FC = () => {
             <SelectInput
               name="budget"
               label={formatMessage({ id: "pages.contact.fields.budget" })}
-              options={budgetOptions}
+              options={Budget}
+              // The budget is optional: an empty option ("") comes first.
+              emptyOptionLabel={formatMessage({ id: "pages.contact.budgetEmpty" })}
               variant="outlined"
             />
           </StyledFields>

@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # What this project is
 
-The public site of EthBerry (ethberry.io) plus a small license API. It is one Next.js app (App Router, React 19, MUI, wagmi/RainbowKit) with a Supabase database behind a few server routes.
+The public site of EthBerry (ethberry.io) plus a small license API. It is one Next.js app (App Router, React 19, MUI, `@ethberry/provider-wallet` on wagmi) with a Supabase database behind a few server routes.
 
 - Public pages: landing, careers (one page per vacancy), contact form, events, locations (map), press kit. English only.
 - API (`src/app/api`): license signing for EthBerry software, contact requests, newsletter signups, and a cron route that keeps the free Supabase project from being paused.
@@ -19,7 +19,7 @@ The public site of EthBerry (ethberry.io) plus a small license API. It is one Ne
 # Run, build, check
 
 - Node 26 (`.nvmrc`, `engines`, and the Vercel project setting 26.x). `package-lock.json` is committed: install with `npm ci`; change dependencies with `npm install <pkg>@<version>` and commit the updated lockfile (`.npmrc`: `save-exact`, `legacy-peer-deps`).
-- `npm run dev` is `next dev --webpack`; the first compile of `/` takes about 15–40 s. It also re-adds the Next.js block at the top of this file. `next build` bundles with Turbopack, so `next.config.ts` keeps both configs: the SVG loader for each, and for webpack an `IgnorePlugin` for the uninstalled optional peers `@x402/*` of `@coinbase/cdp-sdk` (pulled in by the wallet connectors). Turbopack in dev (`next dev` without `--webpack`) hung on the first compile of `/` for more than 6 minutes when tried on 2026-12-02.
+- `npm run dev` is `next dev --webpack`; the first compile of `/` takes about 15–40 s. It also re-adds the Next.js block at the top of this file. `next build` bundles with Turbopack, so `next.config.ts` keeps both configs: the SVG loader for each, and for webpack an `IgnorePlugin` for the uninstalled optional peers `@x402/*` of `@coinbase/cdp-sdk` (pulled in by `wagmi/connectors`). Turbopack in dev (`next dev` without `--webpack`) hung on the first compile of `/` for more than 6 minutes when tried on 2026-12-02.
 - `npm run build`, `npm run start`. `npm run lint` is `eslint . --fix` on the whole repo: for one file use `npx eslint <file>`.
 - Type check: `npx tsc --noEmit`. `tsconfig.tsbuildinfo` is tracked in git and changes on every `tsc` run: restore it with `git checkout -- tsconfig.tsbuildinfo` unless the change is intended.
 - There are no tests and no CI workflow in the repository; Vercel builds on every push. Husky runs `lint-staged` on commit (Prettier and ESLint on `ts`/`tsx`, Prettier on `json`; nothing on `md`). Prettier: width 120, double quotes, trailing commas.
@@ -28,7 +28,7 @@ The public site of EthBerry (ethberry.io) plus a small license API. It is one Ne
 
 ```text
 src/app/
-  layout.tsx, i18n.ts + en.json (translations), theme.ts, styled.ts, wagmi.config.ts (RainbowKit / wagmi)
+  layout.tsx, i18n.ts + en.json (translations), theme.ts, styled.ts
   (home)/            landing page, one folder per section: 1-hero ... 8-faq
   careers/           one folder per vacancy (devops, sales, senior-flutter-developer,
                      senior-typescript-fintech, senior-typescript-llm), apply.ts

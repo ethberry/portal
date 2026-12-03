@@ -1,5 +1,7 @@
 # 0001. Wallet stack stays on RainbowKit 2, wagmi 2, viem 2
 
+Status: superseded by [0003](0003-provider-wallet.md)
+
 ## Context
 
 The wallet button uses `@rainbow-me/rainbowkit` (`getDefaultConfig`, `ConnectButton`, `RainbowKitProvider`) on top of

@@ -38,7 +38,10 @@
       },
       "wallet": {
         "connect": "Connect wallet",
-        "menu": "Account"
+        "menu": "Account",
+        "metamask": "MetaMask",
+        "notValid": "Switch the wallet to Ethereum",
+        "walletConnect": "WalletConnect"
       }
     },
     "productTypes": {
@@ -412,6 +415,8 @@
     }
   },
   "snackbar": {
+    "blockchainError": "The wallet could not do this. Please try again.",
+    "blockchainErrorReason": "Wallet error: {reason}",
     "contactError": "We could not save your request. Please try again or use Write a letter.",
     "contactSuccess": "Your request has been saved. We will get back to you directly.",
     "created": "Successfully saved",

@@ -32,7 +32,8 @@ The schema of a form is shared with its route, which parses the body with it.
   `contact_request`.
 - Fields: `name` (required, 2–100), `email` (`emailValidationSchema`: required, an email, at most its own length
   limit), `company` (optional, up to 120), `budget` (optional: empty or a `Budget` value, the values of the table's
-  check constraint; labels `enums.budget.<value>`, the empty option `enums.budget.`), `message` (required, 20–4000).
+  check constraint; labels `enums.budget.<value>`, the empty option first, from `SelectInput`'s `emptyOptionLabel` with
+  `pages.contact.budgetEmpty`), `message` (required, 20–4000).
   Labels are `pages.contact.fields.*`.
 - `website` is a honeypot (`src/app/contact/honeypot`): hidden from people, `tabIndex=-1`; any value fails the
   schema, so a bot that fills it gets a 400 and nothing is stored.

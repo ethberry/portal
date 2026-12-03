@@ -18,9 +18,10 @@ const nextConfig: NextConfig = {
       issuer: /\.[jt]sx?$/,
       use: ["@svgr/webpack"],
     });
-    // @coinbase/cdp-sdk (wallet connectors → @base-org/account) imports its optional peers @x402/* that we do not
-    // install. Turbopack leaves a missing optional import to fail at run time; webpack fails the compile instead.
-    // Ignoring them gives webpack (`npm run dev`) the same behaviour.
+    // `wagmi/connectors` (imported by provider-wallet-eth) bundles every connector, among them baseAccount →
+    // @base-org/account → @coinbase/cdp-sdk, which imports its optional peers @x402/* that we do not install.
+    // Turbopack leaves a missing optional import to fail at run time; webpack fails the compile instead. Ignoring them
+    // gives webpack (`npm run dev`) the same behaviour.
     config.plugins.push(new webpack.IgnorePlugin({ resourceRegExp: /^@x402\// }));
     return config;
   },

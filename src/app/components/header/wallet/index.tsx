@@ -1,19 +1,40 @@
 "use client";
-import "@rainbow-me/rainbowkit/styles.css";
 
 import { FC } from "react";
-import { ConnectButton, RainbowKitProvider } from "@rainbow-me/rainbowkit";
-import { WagmiProvider } from "wagmi";
 
-import { config } from "../../../wagmi.config";
+import { NetworkType, WalletButton, WalletProvider } from "@ethberry/provider-wallet";
+import { ethPlugin, metamask } from "@ethberry/provider-wallet-eth";
+import { walletConnect } from "@ethberry/provider-wallet-eth/wallet-connect";
 
-// The only place that talks to a wallet, so wagmi and RainbowKit load with this button and not with every page.
+const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "00000000000000000000000000000000";
+
+// Portal has no wallet login: the wallets only connect (no loginUrl), and their buttons name the wallet instead of the
+// package's "Sign in with …".
+const plugins = [
+  ethPlugin({
+    wallets: [
+      metamask({ name: "components.header.wallet.metamask", loginUrl: undefined }),
+      walletConnect({ projectId }, { name: "components.header.wallet.walletConnect", loginUrl: undefined }),
+    ],
+  }),
+];
+
+// A static network, so the provider does not load GET /network.
+const networks = {
+  1: {
+    chainName: "Ethereum",
+    chainId: 1,
+    networkType: NetworkType.ETHEREUM,
+    rpcUrls: ["https://ethereum-rpc.publicnode.com"],
+    blockExplorerUrls: ["https://etherscan.io"],
+    nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  },
+};
+
 export const Wallet: FC = () => {
   return (
-    <WagmiProvider config={config}>
-      <RainbowKitProvider>
-        <ConnectButton />
-      </RainbowKitProvider>
-    </WagmiProvider>
+    <WalletProvider plugins={plugins} networks={networks} chainId={1}>
+      <WalletButton />
+    </WalletProvider>
   );
 };
